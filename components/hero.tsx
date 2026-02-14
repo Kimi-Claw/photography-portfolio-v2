@@ -32,6 +32,14 @@ export function Hero() {
         ease: "power2.out"
       });
 
+      gsap.from("[data-hero-cta]", {
+        autoAlpha: 0,
+        y: 12,
+        duration: 0.6,
+        delay: 0.5,
+        ease: "power2.out"
+      });
+
       gsap.to("[data-orb]", {
         y: "random(-18, 18)",
         x: "random(-10, 10)",
@@ -76,9 +84,17 @@ export function Hero() {
             A fashion-forward study in atmosphere and geometry. Built for agencies, magazines, and art buyers who
             value detail-rich visual storytelling.
           </p>
+
+          <a
+            data-hero-cta
+            href="#gallery"
+            className="inline-flex items-center rounded-full border border-amber-300/40 bg-amber-300/10 px-5 py-2 text-sm uppercase tracking-[0.18em] text-amber-200 transition hover:bg-amber-300/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
+            Explore Gallery
+          </a>
         </div>
 
-        <div className="relative rounded-3xl border border-white/15 bg-white/5 p-6 backdrop-blur-xl">
+        <div className="glass-panel relative rounded-3xl p-6">
           <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Visual manifesto</p>
           <p className="mt-4 text-sm leading-relaxed text-zinc-300">
             Swiss-influenced type, sculpted contrast, and cinematic depth. Each frame carries tone discipline with a

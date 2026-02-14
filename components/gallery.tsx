@@ -52,9 +52,11 @@ export function Gallery() {
   };
 
   return (
-    <section ref={scope} id="gallery" className="mx-auto max-w-6xl px-6 pb-24 md:px-12 lg:px-20">
+    <section ref={scope} id="gallery" aria-labelledby="gallery-heading" className="mx-auto max-w-6xl px-6 pb-24 md:px-12 lg:px-20">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-3xl font-medium tracking-tight text-zinc-100 md:text-4xl">Curated Frames</h2>
+        <h2 id="gallery-heading" className="text-3xl font-medium tracking-tight text-zinc-100 md:text-4xl">
+          Curated Frames
+        </h2>
         <p className="max-w-lg text-sm leading-relaxed text-zinc-400">
           A bento-style sequence balancing editorial tension and softness. Hover, explore, and rate each frame.
         </p>
@@ -65,7 +67,7 @@ export function Gallery() {
           <article
             key={photo.id}
             data-gallery-card
-            className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/45 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_rgba(0,0,0,0.45)] ${spanClasses[photo.span]}`}
+            className={`glass-panel group relative overflow-hidden rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_rgba(0,0,0,0.45)] ${spanClasses[photo.span]}`}
           >
             <button
               type="button"
@@ -73,6 +75,10 @@ export function Gallery() {
               className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               onClick={() => setActiveId(photo.id)}
               onMouseMove={(event) => {
+                const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (reducedMotion) {
+                  return;
+                }
                 const card = event.currentTarget.parentElement;
                 if (!card) {
                   return;
@@ -91,7 +97,12 @@ export function Gallery() {
               }}
             />
 
-            <Image src={photo.src} alt={photo.title} fill className="object-cover transition duration-500 group-hover:scale-105" />
+            <Image
+              src={photo.src}
+              alt={`${photo.title}, photographed in ${photo.location}`}
+              fill
+              className="object-cover transition duration-500 group-hover:scale-105"
+            />
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
@@ -102,6 +113,7 @@ export function Gallery() {
               </div>
 
               <h3 className="text-xl tracking-tight text-zinc-50">{photo.title}</h3>
+              <p className="sr-only">{photo.description}</p>
 
               <div className="mt-3 inline-flex rounded-full border border-white/20 bg-zinc-900/75 px-2 py-1 backdrop-blur-sm">
                 <RatingStars

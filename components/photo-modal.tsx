@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { X } from "lucide-react";
@@ -17,6 +17,10 @@ type PhotoModalProps = {
 export function PhotoModal({ photo, rating, onClose, onRate }: PhotoModalProps) {
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     if (!photo || !backdropRef.current || !cardRef.current) {
@@ -58,6 +62,51 @@ export function PhotoModal({ photo, rating, onClose, onRate }: PhotoModalProps) 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [photo, onClose]);
 
+  useEffect(() => {
+    if (!photo) {
+      previousFocusRef.current?.focus();
+      return;
+    }
+
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+  }, [photo]);
+
+  useEffect(() => {
+    if (!photo || !cardRef.current) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const focusable = cardRef.current?.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+
+      if (!focusable || focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [photo]);
+
   if (!photo) {
     return null;
   }
@@ -68,15 +117,17 @@ export function PhotoModal({ photo, rating, onClose, onRate }: PhotoModalProps) 
       className="fixed inset-0 z-50 grid place-items-center bg-zinc-950/85 px-4 py-8 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-label={`Expanded view: ${photo.title}`}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onClick={onClose}
     >
       <div
         ref={cardRef}
-        className="relative w-full max-w-5xl overflow-hidden rounded-3xl border border-white/20 bg-zinc-900/70 shadow-2xl"
+        className="glass-panel relative w-full max-w-5xl overflow-hidden rounded-3xl shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <button
+          ref={closeButtonRef}
           type="button"
           aria-label="Close photo modal"
           className="absolute right-4 top-4 z-20 rounded-full border border-white/20 bg-zinc-900/85 p-2 text-zinc-100 transition hover:scale-105 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
@@ -100,11 +151,15 @@ export function PhotoModal({ photo, rating, onClose, onRate }: PhotoModalProps) 
           <div className="flex flex-col justify-between gap-8 p-7">
             <div className="space-y-4">
               <p className="text-xs uppercase tracking-[0.24em] text-zinc-400">{photo.location}</p>
-              <h3 className="text-3xl font-medium tracking-tight text-zinc-50">{photo.title}</h3>
-              <p className="max-w-prose text-sm leading-relaxed text-zinc-300">{photo.description}</p>
+              <h3 id={titleId} className="text-3xl font-medium tracking-tight text-zinc-50">
+                {photo.title}
+              </h3>
+              <p id={descriptionId} className="max-w-prose text-sm leading-relaxed text-zinc-300">
+                {photo.description}
+              </p>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+            <div className="glass-panel rounded-2xl p-4">
               <p className="mb-2 text-xs uppercase tracking-[0.2em] text-zinc-300">Audience rating</p>
               <RatingStars
                 rating={rating}

@@ -31,6 +31,16 @@ h3 {
   color: #111;
 }
 
+.glass-panel {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, white 10%, transparent),
+    color-mix(in srgb, black 25%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid color-mix(in srgb, white 18%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
